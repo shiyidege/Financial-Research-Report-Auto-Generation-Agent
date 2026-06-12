@@ -7,7 +7,7 @@ import os
 
 # ========== DeepSeek API 配置 ==========
 # 优先从环境变量读取,如果没有则使用下面这个默认值(建议填环境变量更安全)
-DEEPSEEK_API_KEY = os.environ.get("DEEPSEEK_API_KEY", "sk-0d0e12f107fc44f1bfb838fb4bc98539")
+DEEPSEEK_API_KEY = os.environ.get("DEEPSEEK_API_KEY", "sk-XXXXXXXXXXXXXXXXXX")
 DEEPSEEK_BASE_URL = "https://api.deepseek.com"
 DEEPSEEK_MODEL = "deepseek-chat"        # 一般写作任务
 DEEPSEEK_REASONER_MODEL = "deepseek-reasoner"  # 需要更强推理时可切换
