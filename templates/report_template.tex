@@ -1,1 +1,164 @@
+% report_template.tex
+% 使用 Jinja2 渲染,定界符已改为避免与LaTeX冲突:
+%   变量: <{ var }>      块: <% for %> ... <% endfor %>
+% 编译需要 xelatex (支持中文字体)
+\documentclass[11pt,a4paper]{article}
 
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\setCJKmainfont{<{ cjk_main_font }>}
+\setCJKsansfont{<{ cjk_sans_font }>}
+
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{hyperref}
+\usepackage{setspace}
+
+% ===== 配色定义 =====
+\definecolor{PrimaryBlue}{HTML}{1F4E79}
+\definecolor{AccentRed}{HTML}{C0392B}
+\definecolor{LightGrey}{HTML}{F2F2F2}
+\definecolor{TextGrey}{HTML}{555555}
+
+% ===== 标题样式 =====
+\titleformat{\section}
+  {\color{PrimaryBlue}\Large\bfseries}
+  {}{0em}{}
+  [\vspace{2pt}{\color{PrimaryBlue}\titlerule[1.2pt]}]
+\titlespacing{\section}{0pt}{18pt}{8pt}
+
+\titleformat{\subsection}
+  {\color{AccentRed}\large\bfseries}
+  {}{0em}{}
+\titlespacing{\subsection}{0pt}{12pt}{6pt}
+
+% ===== 页眉页脚 =====
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+\fancyhead[L]{\small\color{TextGrey}<{ company_name }> 深度研究报告}
+\fancyhead[R]{\small\color{TextGrey}<{ report_date }>}
+\fancyfoot[L]{\small\color{TextGrey}本报告由AI辅助生成,仅供参考}
+\fancyfoot[R]{\small\color{TextGrey}第 \thepage\ 页}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=PrimaryBlue,
+    urlcolor=PrimaryBlue,
+}
+
+\setstretch{1.25}
+
+\begin{document}
+
+% ========== 封面 ==========
+\begin{titlepage}
+    \centering
+    \vspace*{2cm}
+
+    {\color{TextGrey}\large 行业深度研究报告}\\[1.2cm]
+
+    {\color{PrimaryBlue}\Huge\bfseries <{ company_name }>}\\[0.4cm]
+    {\color{PrimaryBlue}\Large （<{ ticker }>）}\\[1cm]
+
+    {\Large\itshape <{ subtitle }>}\\[2cm]
+
+    \begin{tcolorbox}[colback=LightGrey,colframe=PrimaryBlue,width=0.7\textwidth,arc=2pt]
+        \centering
+        \textbf{投资观点：} {\color{AccentRed}\textbf{<{ rating }>}} \\[4pt]
+        \small <{ rating_reason }>
+    \end{tcolorbox}
+
+    \vspace{3cm}
+
+    \begin{tabular}{rl}
+        \textbf{当前价格：} & <{ current_price }> <{ currency }> \\
+        \textbf{总市值：}   & <{ market_cap }> \\
+        \textbf{市盈率(TTM)：} & <{ pe_ratio }> \\
+        \textbf{所属行业：} & <{ sector }> / <{ industry }> \\
+        \textbf{报告日期：} & <{ report_date }> \\
+    \end{tabular}
+
+    \vfill
+    {\small\color{TextGrey} 本报告由 AI 系统自动生成，基于公开市场数据与网络公开信息，\\仅供参考，不构成任何投资建议。}
+\end{titlepage}
+
+% ========== 目录 ==========
+\tableofcontents
+\newpage
+
+% ========== 核心摘要 ==========
+\section{核心摘要}
+<{ executive_summary }>
+
+% ========== 公司概况 ==========
+\section{公司概况}
+<{ company_overview }>
+
+% ========== 股价走势 ==========
+\subsection{股价走势}
+<% if price_chart %>
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.95\textwidth]{<{ price_chart }>}
+    \caption{<{ ticker }> 近两年股价走势(含50日/200日均线及成交量)}
+\end{figure}
+<% else %>
+（暂无股价走势数据）
+<% endif %>
+
+% ========== 核心产品与业务分析 ==========
+\section{核心产品与业务分析}
+<{ business_analysis }>
+
+% ========== 财务表现分析 ==========
+\section{财务表现分析}
+<{ financial_analysis }>
+
+\begin{figure}[h]
+    \centering
+    <% if revenue_chart %>
+    \includegraphics[width=0.48\textwidth]{<{ revenue_chart }>}
+    <% endif %>
+    <% if margin_chart %>
+    \includegraphics[width=0.48\textwidth]{<{ margin_chart }>}
+    <% endif %>
+    \caption{营收与净利润趋势（左）及毛利率/净利率趋势（右）}
+\end{figure}
+
+<% if segment_chart %>
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.55\textwidth]{<{ segment_chart }>}
+    \caption{<{ ticker }> 各业务分部收入占比}
+\end{figure}
+<% endif %>
+
+% ========== 行业竞争格局 ==========
+\section{行业竞争格局与主要竞品分析}
+<{ competitive_landscape }>
+
+% ========== 估值与风险 ==========
+\section{估值水平与风险提示}
+<{ valuation_and_risk }>
+
+% ========== 数据来源 ==========
+\section*{数据与信息来源说明}
+\small
+\begin{itemize}[leftmargin=*]
+    \item 财务数据来源: Yahoo Finance (yfinance)
+    \item 行业与竞品资讯来源: 网络公开搜索结果，详见正文引用的域名标注
+    \item 报告生成时间: <{ report_date }>
+    \item 本报告全文由AI模型基于上述数据自动撰写，可能存在信息滞后或理解偏差，请投资者自行核实并独立判断。
+\end{itemize}
+
+\end{document}
